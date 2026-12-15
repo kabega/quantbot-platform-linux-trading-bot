@@ -1,0 +1,15 @@
+from django.conf import settings
+from django.db import migrations,models
+import django.db.models.deletion
+from decimal import Decimal
+class Migration(migrations.Migration):
+    initial=True
+    dependencies=[migrations.swappable_dependency(settings.AUTH_USER_MODEL)]
+    operations=[
+      migrations.CreateModel(name="AuditEvent",fields=[("id",models.BigAutoField(auto_created=True,primary_key=True,serialize=False,verbose_name="ID")),("event_type",models.CharField(max_length=60)),("detail",models.JSONField(blank=True,default=dict)),("created_at",models.DateTimeField(auto_now_add=True))]),
+      migrations.CreateModel(name="Portfolio",fields=[("id",models.BigAutoField(auto_created=True,primary_key=True,serialize=False,verbose_name="ID")),("name",models.CharField(default="Paper Portfolio",max_length=100)),("cash_balance",models.DecimalField(decimal_places=8,default=Decimal("10000"),max_digits=20)),("currency",models.CharField(default="USDT",max_length=10)),("is_paper",models.BooleanField(default=True)),("created_at",models.DateTimeField(auto_now_add=True)),("owner",models.ForeignKey(blank=True,null=True,on_delete=django.db.models.deletion.CASCADE,to=settings.AUTH_USER_MODEL))]),
+      migrations.CreateModel(name="Strategy",fields=[("id",models.BigAutoField(auto_created=True,primary_key=True,serialize=False,verbose_name="ID")),("name",models.CharField(max_length=100)),("symbol",models.CharField(default="BTC/USDT",max_length=30)),("fast_window",models.PositiveIntegerField(default=5)),("slow_window",models.PositiveIntegerField(default=20)),("enabled",models.BooleanField(default=False)),("created_at",models.DateTimeField(auto_now_add=True))]),
+      migrations.CreateModel(name="Order",fields=[("id",models.BigAutoField(auto_created=True,primary_key=True,serialize=False,verbose_name="ID")),("symbol",models.CharField(max_length=30)),("side",models.CharField(choices=[("buy","Buy"),("sell","Sell")],max_length=4)),("quantity",models.DecimalField(decimal_places=10,max_digits=24)),("price",models.DecimalField(decimal_places=10,max_digits=24)),("fee",models.DecimalField(decimal_places=10,default=Decimal("0"),max_digits=20)),("status",models.CharField(default="filled",max_length=12)),("mode",models.CharField(default="paper",max_length=10)),("created_at",models.DateTimeField(auto_now_add=True)),("portfolio",models.ForeignKey(on_delete=django.db.models.deletion.CASCADE,related_name="orders",to="core.portfolio"))]),
+      migrations.CreateModel(name="Position",fields=[("id",models.BigAutoField(auto_created=True,primary_key=True,serialize=False,verbose_name="ID")),("symbol",models.CharField(max_length=30)),("quantity",models.DecimalField(decimal_places=10,default=Decimal("0"),max_digits=24)),("average_entry",models.DecimalField(decimal_places=10,default=Decimal("0"),max_digits=24)),("updated_at",models.DateTimeField(auto_now=True)),("portfolio",models.ForeignKey(on_delete=django.db.models.deletion.CASCADE,related_name="positions",to="core.portfolio"))]),
+      migrations.AddConstraint(model_name="position",constraint=models.UniqueConstraint(fields=("portfolio","symbol"),name="unique_portfolio_symbol"))
+    ]
